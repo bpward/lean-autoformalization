@@ -221,3 +221,6 @@ __marimo__/
 
 # Mathlib Lean
 .lake/
+
+# Personal notes (not published)
+notes/
