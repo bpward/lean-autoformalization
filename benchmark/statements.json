@@ -1,0 +1,37 @@
+[
+  {
+    "id": "inter_subset_left",
+    "tier": 1,
+    "natural_language": "The intersection of two sets A and B is a subset of A.",
+    "reference_lean": "theorem inter_subset_left' {α : Type*} (A B : Set α) : A ∩ B ⊆ A := by sorry",
+    "notes": "Faithful: both sets in the same ambient type, subset (not strict subset). Watch for a model adding unnecessary hypotheses such as nonemptiness."
+  },
+  {
+    "id": "de_morgan_union",
+    "tier": 1,
+    "natural_language": "The complement of the union of two sets is the intersection of their complements.",
+    "reference_lean": "theorem compl_union' {α : Type*} (A B : Set α) : (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ := by sorry",
+    "notes": "Complement is relative to the ambient type. Watch for set difference from a fixed universe being used inconsistently, or only one direction of the equality being stated."
+  },
+  {
+    "id": "cantor_surjection",
+    "tier": 2,
+    "natural_language": "For any set A, there is no surjection from A onto its power set.",
+    "reference_lean": "theorem cantor' {α : Type*} (f : α → Set α) : ¬ Function.Surjective f := by sorry",
+    "notes": "Faithful: universally quantifies over all f. Common wrong versions: stating only the cardinality inequality, or fixing a particular f. Also check the model does not restrict to a particular type like ℕ."
+  },
+  {
+    "id": "countable_union",
+    "tier": 2,
+    "natural_language": "A countable union of countable sets is countable.",
+    "reference_lean": "theorem countable_union' {α ι : Type*} [Countable ι] (S : ι → Set α) (h : ∀ i, (S i).Countable) : (⋃ i, S i).Countable := by sorry",
+    "notes": "Faithful: the index type is countable and each set is countable. In Mathlib, Countable includes finite. Watch for finite unions only, for hypotheses that are too strong (e.g. disjointness), or for the model silently restricting to sets of naturals."
+  },
+  {
+    "id": "no_self_membership",
+    "tier": 3,
+    "natural_language": "No set is a member of itself.",
+    "reference_lean": "theorem no_self_mem' (x : ZFSet) : x ∉ x := by sorry",
+    "notes": "Faithful: this is about ZFSet (pure sets, with the Axiom of Foundation built in), not Set α. A model that writes ∀ A : Set α, A ∉ A will be a type error or a different statement, since Set α is not a set of sets. Check which type the model chose and whether it is faithful to 'set' in the ZFC sense."
+  }
+]
