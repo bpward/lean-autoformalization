@@ -33,5 +33,75 @@
     "natural_language": "No set is a member of itself.",
     "reference_lean": "theorem no_self_mem' (x : ZFSet) : x ∉ x := by sorry",
     "notes": "Faithful: this is about ZFSet (pure sets, with the Axiom of Foundation built in), not Set α. A model that writes ∀ A : Set α, A ∉ A will be a type error or a different statement, since Set α is not a set of sets. Check which type the model chose and whether it is faithful to 'set' in the ZFC sense."
+  },
+  {
+    "id": "schroeder_bernstein",
+    "tier": 2,
+    "natural_language": "If there is an injection from A to B and an injection from B to A, then there is a bijection from A to B.",
+    "reference_lean": "theorem sb' {α β : Type*} (f : α → β) (g : β → α) (hf : Function.Injective f) (hg : Function.Injective g) : ∃ h : α → β, Function.Bijective h := by sorry",
+    "notes": "Faithful: both injections as hypotheses, conclusion is an existing bijection in the A-to-B direction. A cardinality version (Cardinal.mk α = Cardinal.mk β) is equivalent but a different statement, so grade it as an acceptable variant and record it. Wrong: only one injection, or a surjection conclusion."
+  },
+  {
+    "id": "ordinal_addition_noncommutative",
+    "tier": 2,
+    "natural_language": "For ordinals, 1 + ω = ω, but ω + 1 ≠ ω.",
+    "reference_lean": "theorem ord_add_noncomm.{u} : (1 : Ordinal.{u}) + Ordinal.omega0 = Ordinal.omega0 ∧ Ordinal.omega0 + 1 ≠ Ordinal.omega0 := by sorry",
+    "notes": "Faithful: ordinal addition (not cardinal), both conjuncts, the correct order of the summands. Watch for a model that swaps the order of the sums, uses Cardinal (where both sides equal ℵ₀), or states only one conjunct. Older Mathlib spelled omega0 as omega."
+  },
+  {
+    "id": "ordinals_well_ordered",
+    "tier": 2,
+    "natural_language": "Every nonempty class of ordinals has a least element.",
+    "reference_lean": "theorem ord_least.{u} (S : Set Ordinal.{u}) (hS : S.Nonempty) : ∃ m ∈ S, ∀ x ∈ S, m ≤ x := by sorry",
+    "notes": "Set Ordinal.{u} can be as large as Ordinal.{u}, so it models a class (Ordinal.{u} is not Small.{u}). Trap: if the model drops the membership condition (∃ m, ∀ x ∈ S, m ≤ x), the statement is trivially true with m = 0 and still compiles. Also check that nonemptiness is present. Acceptable variants: a predicate P : Ordinal → Prop with (∃ o, P o) → ∃ m, P m ∧ ∀ x, P x → m ≤ x, which is equivalent. A model that adds a Small hypothesis is making it a statement about sets, which is weaker than the English, so mark it 'weaker' under relation."
+  },
+  {
+    "id": "cantor_cardinality",
+    "tier": 2,
+    "natural_language": "The power set of any set has strictly greater cardinality than the set itself.",
+    "reference_lean": "theorem cantor_card.{u} (α : Type u) : Cardinal.mk α < Cardinal.mk (Set α) := by sorry",
+    "notes": "Faithful: strict inequality, Set α (all subsets, not Finset). Watch for ≤, for a restriction to a specific type such as ℕ, or for an injection statement standing in for the inequality."
+  },
+  {
+    "id": "zorn_lemma",
+    "tier": 2,
+    "natural_language": "Let P be a nonempty partially ordered set in which every nonempty chain has an upper bound. Then P has a maximal element.",
+    "reference_lean": "theorem zorn' {α : Type*} [PartialOrder α] [Nonempty α] (h : ∀ c : Set α, c.Nonempty → IsChain (· ≤ ·) c → ∃ ub, ∀ a ∈ c, a ≤ ub) : ∃ m : α, ∀ a, m ≤ a → a = m := by sorry",
+    "notes": "Two standard formulations: all chains have upper bounds (which makes Nonempty redundant) or all nonempty chains do (which needs Nonempty). Faithful versions match the English. Check that maximal means no element strictly above, not a greatest element (∀ a, a ≤ m), which is stronger and false in general."
+  },
+  {
+    "id": "infinite_cardinal_idempotent",
+    "tier": 2,
+    "natural_language": "For every infinite cardinal κ, κ + κ = κ.",
+    "reference_lean": "theorem card_add_self.{u} (κ : Cardinal.{u}) (h : Cardinal.aleph0 ≤ κ) : κ + κ = κ := by sorry",
+    "notes": "Trap: without the infiniteness hypothesis the statement still compiles but is false (1 + 1 ≠ 1). Compiling does not mean true. Acceptable alternatives for 'infinite': ¬ κ < ℵ₀, or κ.IsInfinite if your Mathlib has it. Note that the model might use cardinal multiplication instead."
+  },
+  {
+    "id": "no_universal_set",
+    "tier": 3,
+    "natural_language": "There is no set of all sets.",
+    "reference_lean": "theorem no_universal_set : ¬ ∃ V : ZFSet, ∀ x : ZFSet, x ∈ V := by sorry",
+    "notes": "Faithful needs ZFSet. Wrong versions are common: ∃ V : Set (Set α) with a quantifier over Set α is a statement about subsets of one type, which is not the same claim. Also check for a version that quantifies over ZFSet.{0} (record it as a universe specialization, as in no_self_membership)."
+  },
+  {
+    "id": "dedekind_infinite",
+    "tier": 3,
+    "natural_language": "A set is infinite if and only if it is in bijection with a proper subset of itself.",
+    "reference_lean": "theorem infinite_iff_dedekind {α : Type*} (A : Set α) : A.Infinite ↔ ∃ B : Set α, B ⊂ A ∧ Nonempty (A ≃ B) := by sorry",
+    "notes": "Faithful: strict subset (⊂, not ⊆), a bijection (Equiv) with that subset, and an iff. With ⊆ the right side is trivially true for every A. The forward direction is a theorem in Lean because Mathlib is classical, but in ZF it needs choice; remark for the writeup. Watch for Function.Injective alone, which is weaker as stated."
+  },
+  {
+    "id": "aleph_one_regular",
+    "tier": 3,
+    "natural_language": "The cofinality of ω₁ is ω₁.",
+    "reference_lean": "theorem cof_omega_one : (Cardinal.aleph 1).ord.cof = Cardinal.aleph 1 := by sorry",
+    "notes": "ω₁ can mean the ordinal or the cardinal ℵ₁, which is the initial ordinal in Lean (Cardinal.ord). Check that the model takes the cofinality of the ordinal, and that the right side is the cardinal ℵ₁. Wrong versions: cof = ω (that is cof ω₁'s predecessor behavior), or confusing ℵ₁ with the continuum. Verify the argument type of Cardinal.aleph in your version."
+  },
+  {
+    "id": "continuum_hypothesis",
+    "tier": 3,
+    "natural_language": "The continuum hypothesis: there is no set whose cardinality is strictly between that of the natural numbers and that of the real numbers.",
+    "reference_lean": "theorem ch_statement : ¬ ∃ S : Set ℝ, Cardinal.mk ℕ < Cardinal.mk S ∧ Cardinal.mk S < Cardinal.mk ℝ := by sorry",
+    "notes": "Independent of ZFC, so this can never be proved or refuted: it exists to check statement fidelity only. Faithful: both strict inequalities, a set of reals (any set works, since a counterexample can be moved into ℝ). Equivalent alternative: Cardinal.aleph 1 = Cardinal.continuum, which needs choice to be equivalent. Watch for ≤ instead of <, and for the Generalized CH being stated instead."
   }
 ]

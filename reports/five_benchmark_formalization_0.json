@@ -1,0 +1,73 @@
+[
+  {
+    "id": "inter_subset_left",
+    "tier": 1,
+    "natural_language": "The intersection of two sets A and B is a subset of A.",
+    "reference_lean": "theorem inter_subset_left' {α : Type*} (A B : Set α) : A ∩ B ⊆ A := by sorry",
+    "model": "claude-haiku-5-5",
+    "raw_output": "```lean\ntheorem formalized {α : Type*} (A B : Set α) : A ∩ B ⊆ A := by sorry\n```",
+    "lean_code": "theorem formalized {α : Type*} (A B : Set α) : A ∩ B ⊆ A := by sorry\n",
+    "compiles": true,
+    "errors": [],
+    "input_tokens": 212,
+    "output_tokens": 47,
+    "faithful": null
+  },
+  {
+    "id": "de_morgan_union",
+    "tier": 1,
+    "natural_language": "The complement of the union of two sets is the intersection of their complements.",
+    "reference_lean": "theorem compl_union' {α : Type*} (A B : Set α) : (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ := by sorry",
+    "model": "claude-haiku-5-5",
+    "raw_output": "```lean\ntheorem formalized {α : Type*} (A B : Set α) : (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ := by sorry\n```",
+    "lean_code": "theorem formalized {α : Type*} (A B : Set α) : (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ := by sorry\n",
+    "compiles": true,
+    "errors": [],
+    "input_tokens": 214,
+    "output_tokens": 65,
+    "faithful": null
+  },
+  {
+    "id": "cantor_surjection",
+    "tier": 2,
+    "natural_language": "For any set A, there is no surjection from A onto its power set.",
+    "reference_lean": "theorem cantor' {α : Type*} (f : α → Set α) : ¬ Function.Surjective f := by sorry",
+    "model": "claude-haiku-5-5",
+    "raw_output": "This is Cantor's theorem: for any type α, there is no surjective function from α to Set α (the power set).\n\n```lean\ntheorem formalized : ∀ (A : Type) , ¬ ∃ f : A → Set A, Function.Surjective f := by sorry\n```",
+    "lean_code": "theorem formalized : ∀ (A : Type) , ¬ ∃ f : A → Set A, Function.Surjective f := by sorry\n",
+    "compiles": true,
+    "errors": [],
+    "input_tokens": 213,
+    "output_tokens": 90,
+    "faithful": null
+  },
+  {
+    "id": "countable_union",
+    "tier": 2,
+    "natural_language": "A countable union of countable sets is countable.",
+    "reference_lean": "theorem countable_union' {α ι : Type*} [Countable ι] (S : ι → Set α) (h : ∀ i, (S i).Countable) : (⋃ i, S i).Countable := by sorry",
+    "model": "claude-haiku-5-5",
+    "raw_output": "```lean\ntheorem formalized {α ι : Type*} [Countable ι] (A : ι → Set α)\n    (hA : ∀ i, (A i).Countable) : (⋃ i, A i).Countable := by sorry\n```",
+    "lean_code": "theorem formalized {α ι : Type*} [Countable ι] (A : ι → Set α)\n    (hA : ∀ i, (A i).Countable) : (⋃ i, A i).Countable := by sorry\n",
+    "compiles": true,
+    "errors": [],
+    "input_tokens": 207,
+    "output_tokens": 278,
+    "faithful": null
+  },
+  {
+    "id": "no_self_membership",
+    "tier": 3,
+    "natural_language": "No set is a member of itself.",
+    "reference_lean": "theorem no_self_mem' (x : ZFSet) : x ∉ x := by sorry",
+    "model": "claude-haiku-5-5",
+    "raw_output": "```lean\ntheorem formalized : ∀ x : ZFSet.{0}, x ∉ x := by sorry\n```",
+    "lean_code": "theorem formalized : ∀ x : ZFSet.{0}, x ∉ x := by sorry\n",
+    "compiles": true,
+    "errors": [],
+    "input_tokens": 203,
+    "output_tokens": 384,
+    "faithful": null,
+    "notes": "Specialized statement to level 0, rather than all levels. Slightly weaker than original statement, but the proof at every level is the same, so this is faithful enough."
+  }
+]
