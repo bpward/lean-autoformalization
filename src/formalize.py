@@ -31,21 +31,29 @@ Rules:
 
 def extract_lean(reply_text):
     """Pull Lean code out of a reply, dropping any import lines."""
-    match = re.search(r"```(?:lean4?)?\s*\n(.*?)```", reply_text, re.DOTALL | re.IGNORECASE)
+    match = re.search(r"```[\w]*\s*\n(.*?)```", reply_text, re.DOTALL)
     code = match.group(1) if match else reply_text
     lines = [line for line in code.splitlines() if not line.strip().startswith("import ")]
     return "\n".join(lines).strip() + "\n"
 
 
-def formalize(client, model, statement):
+def normalize_code(code):
+    """Collapse whitespace so formatting-only differences count as the same formalization."""
+    return " ".join(code.split())
+
+
+def formalize(client, model, statement, temperature=None):
     """Return (raw reply text, input tokens, output tokens) for one statement."""
+    kwargs = {}
+    if temperature is not None:
+        kwargs["temperature"] = temperature
     reply = client.messages.create(
         model=model,
         max_tokens=1000,
         system=SYSTEM_PROMPT,
         messages=[{"role": "user", "content": f"Statement: {statement}"}],
+        **kwargs,
     )
-    # A reply is a list of blocks of different types; keep only the text ones.
     text = "".join(block.text for block in reply.content if block.type == "text")
     return text, reply.usage.input_tokens, reply.usage.output_tokens
 
@@ -55,13 +63,16 @@ def save_results(results, out_path):
     tmp_path = out_path.with_suffix(".tmp")
     with open(tmp_path, "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
-    tmp_path.replace(out_path)  # swaps the finished file into place in one step
+    tmp_path.replace(out_path)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--limit", type=int, default=None, help="only run the first N statements")
+    parser.add_argument("--samples", type=int, default=1, help="attempts per statement")
+    parser.add_argument("--temperature", type=float, default=None,
+                        help="sampling temperature; omit to use the API default")
     args = parser.parse_args()
 
     load_dotenv()
@@ -73,48 +84,72 @@ def main():
         statements = statements[: args.limit]
 
     RESULTS_DIR.mkdir(exist_ok=True)
-    out_path = RESULTS_DIR / f"{args.model}_{datetime.now():%Y%m%d_%H%M%S}.json"
+    out_path = RESULTS_DIR / f"{args.model}_n{args.samples}_{datetime.now():%Y%m%d_%H%M%S}.json"
     print(f"saving results to {out_path}\n")
 
     results = []
+    check_cache = {}  # normalized code -> (success, errors): identical code is compiled once
+    first_seen = {}   # (id, normalized code) -> sample_index of its first occurrence
+
     for entry in statements:
-        record = {
-            "id": entry["id"],
-            "tier": entry["tier"],
-            "natural_language": entry["natural_language"],
-            "reference_lean": entry["reference_lean"],
-            "model": args.model,
-        }
-        try:
-            raw, tokens_in, tokens_out = formalize(client, args.model, entry["natural_language"])
-        except anthropic.APIError as e:
-            record.update(raw_output=None, lean_code=None, compiles=False, errors=[f"API error: {e}"])
+        for sample_index in range(args.samples):
+            record = {
+                "id": entry["id"],
+                "tier": entry["tier"],
+                "natural_language": entry["natural_language"],
+                "reference_lean": entry["reference_lean"],
+                "model": args.model,
+                "sample_index": sample_index,
+                "temperature": args.temperature,  # null means the API default
+                "date": datetime.now().isoformat(timespec="seconds"),
+            }
+            try:
+                raw, tokens_in, tokens_out = formalize(
+                    client, args.model, entry["natural_language"], args.temperature
+                )
+            except anthropic.APIError as e:
+                record.update(raw_output=None, lean_code=None, compiles=False,
+                              errors=[f"API error: {e}"])
+                results.append(record)
+                save_results(results, out_path)
+                print(f"API ERR {entry['id']} #{sample_index}")
+                continue
+
+            lean_code = extract_lean(raw)
+            key = normalize_code(lean_code)
+            if key in check_cache:
+                success, errors = check_cache[key]
+            else:
+                success, errors = check(PREAMBLE + lean_code, allow_sorry=True)
+                check_cache[key] = (success, errors)
+
+            # If an earlier sample of this statement produced the same code, point to it.
+            first = first_seen.setdefault((entry["id"], key), sample_index)
+            duplicate_of = None if first == sample_index else first
+
+            record.update(
+                raw_output=raw,
+                lean_code=lean_code,
+                compiles=success,
+                errors=errors,
+                input_tokens=tokens_in,
+                output_tokens=tokens_out,
+                duplicate_of=duplicate_of,
+                faithful=None,
+                relation=None,
+                harmless_specialization=None,
+                notes=None,
+            )
             results.append(record)
             save_results(results, out_path)
-            print(f"API ERR {entry['id']}")
-            continue
+            tag = " (duplicate)" if duplicate_of is not None else ""
+            print(f"{'ok  ' if success else 'FAIL'} {entry['id']} #{sample_index}{tag}")
 
-        lean_code = extract_lean(raw)
-        success, errors = check(PREAMBLE + lean_code, allow_sorry=True)
-        record.update(
-            raw_output=raw,
-            lean_code=lean_code,
-            compiles=success,
-            errors=errors,
-            input_tokens=tokens_in,
-            output_tokens=tokens_out,
-            faithful=None,  # fill in by hand when grading,
-            relation=None,  # "equivalent" | "stronger" | "weaker" | "different"
-            notes=None,  # fill in by hand when grading,
-        )
-        results.append(record)
-        save_results(results, out_path)  # saved after every statement
-        print(f"{'ok  ' if success else 'FAIL'} {entry['id']}")
-
-    compiled = sum(r["compiles"] for r in results)
+    usable = [r for r in results if r["lean_code"] is not None]
+    compiled = sum(r["compiles"] for r in usable)
     total_in = sum(r.get("input_tokens", 0) for r in results)
     total_out = sum(r.get("output_tokens", 0) for r in results)
-    print(f"\n{compiled}/{len(results)} compile | tokens: {total_in} in, {total_out} out")
+    print(f"\n{compiled}/{len(usable)} compile | tokens: {total_in} in, {total_out} out")
     print(f"saved to {out_path}")
 
 

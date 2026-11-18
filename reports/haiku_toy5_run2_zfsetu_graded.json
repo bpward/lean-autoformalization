@@ -11,7 +11,8 @@
     "errors": [],
     "input_tokens": 212,
     "output_tokens": 47,
-    "faithful": null
+    "faithful": true,
+    "notes": null
   },
   {
     "id": "de_morgan_union",
@@ -25,7 +26,8 @@
     "errors": [],
     "input_tokens": 214,
     "output_tokens": 65,
-    "faithful": null
+    "faithful": true,
+    "notes": null
   },
   {
     "id": "cantor_surjection",
@@ -33,13 +35,14 @@
     "natural_language": "For any set A, there is no surjection from A onto its power set.",
     "reference_lean": "theorem cantor' {α : Type*} (f : α → Set α) : ¬ Function.Surjective f := by sorry",
     "model": "claude-haiku-5-5",
-    "raw_output": "This is Cantor's theorem: for any type α, there is no surjective function from α to Set α (the power set).\n\n```lean\ntheorem formalized : ∀ (A : Type) , ¬ ∃ f : A → Set A, Function.Surjective f := by sorry\n```",
-    "lean_code": "theorem formalized : ∀ (A : Type) , ¬ ∃ f : A → Set A, Function.Surjective f := by sorry\n",
+    "raw_output": "This is Cantor's theorem: for any type α, there is no surjective function from α to Set α (the power set).\n\n```lean\ntheorem formalized : ∀ (A : Type), ¬ ∃ f : A → Set A, Function.Surjective f := by sorry\n```",
+    "lean_code": "theorem formalized : ∀ (A : Type), ¬ ∃ f : A → Set A, Function.Surjective f := by sorry\n",
     "compiles": true,
     "errors": [],
     "input_tokens": 213,
-    "output_tokens": 90,
-    "faithful": null
+    "output_tokens": 89,
+    "faithful": true,
+    "notes": null
   },
   {
     "id": "countable_union",
@@ -47,13 +50,14 @@
     "natural_language": "A countable union of countable sets is countable.",
     "reference_lean": "theorem countable_union' {α ι : Type*} [Countable ι] (S : ι → Set α) (h : ∀ i, (S i).Countable) : (⋃ i, S i).Countable := by sorry",
     "model": "claude-haiku-5-5",
-    "raw_output": "```lean\ntheorem formalized {α ι : Type*} [Countable ι] (A : ι → Set α)\n    (hA : ∀ i, (A i).Countable) : (⋃ i, A i).Countable := by sorry\n```",
-    "lean_code": "theorem formalized {α ι : Type*} [Countable ι] (A : ι → Set α)\n    (hA : ∀ i, (A i).Countable) : (⋃ i, A i).Countable := by sorry\n",
+    "raw_output": "```lean\ntheorem formalized {α ι : Type*} [Countable ι] (A : ι → Set α)\n    (h : ∀ i, (A i).Countable) : (⋃ i, A i).Countable := by\n  sorry\n```",
+    "lean_code": "theorem formalized {α ι : Type*} [Countable ι] (A : ι → Set α)\n    (h : ∀ i, (A i).Countable) : (⋃ i, A i).Countable := by\n  sorry\n",
     "compiles": true,
     "errors": [],
     "input_tokens": 207,
-    "output_tokens": 278,
-    "faithful": null
+    "output_tokens": 277,
+    "faithful": true,
+    "notes": null
   },
   {
     "id": "no_self_membership",
@@ -61,13 +65,14 @@
     "natural_language": "No set is a member of itself.",
     "reference_lean": "theorem no_self_mem' (x : ZFSet) : x ∉ x := by sorry",
     "model": "claude-haiku-5-5",
-    "raw_output": "```lean\ntheorem formalized : ∀ x : ZFSet.{0}, x ∉ x := by sorry\n```",
-    "lean_code": "theorem formalized : ∀ x : ZFSet.{0}, x ∉ x := by sorry\n",
+    "raw_output": "```lean\ntheorem formalized.{u} : ∀ x : ZFSet.{u}, x ∉ x := by sorry\n```",
+    "lean_code": "theorem formalized.{u} : ∀ x : ZFSet.{u}, x ∉ x := by sorry\n",
     "compiles": true,
     "errors": [],
     "input_tokens": 203,
-    "output_tokens": 384,
-    "faithful": null,
-    "notes": "Specialized statement to level 0, rather than all levels. Slightly weaker than original statement, but the proof at every level is the same, so this is faithful enough."
+    "output_tokens": 289,
+    "faithful": true,
+    "relation": "equivalent",
+    "notes": "This time stated the theorem for every universe u, rather than just 0. This is more general and faithful to the original statement."
   }
 ]

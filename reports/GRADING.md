@@ -1,0 +1,50 @@
+# Grading rubric
+
+Each model output is graded by hand against the **natural-language statement**
+first. The reference Lean statement and grading notes are a cross-check, not
+an answer key: a model may find a valid formalization the reference does not
+anticipate.
+
+## Fields
+
+- `faithful` (true/false): true if `relation` is `equivalent` or `stronger`.
+- `relation`: how the Lean statement compares to the English claim.
+  - `equivalent`: same meaning, including different but valid formalizations
+    (e.g. a type-level version instead of a set-level one, or a predicate
+    instead of a set).
+  - `stronger`: implies the English claim but says more
+    (e.g. `Set Ordinal` where the English says "set of ordinals").
+  - `weaker`: implied by the English claim but says less
+    (e.g. a dropped hypothesis, `≤` instead of `<`, a fixed universe level).
+  - `different`: neither implies the other, or it is about something else,
+    including statements that compile but are false.
+- `harmless_specialization` (true if flagged, otherwise absent or null): the
+  statement is `weaker` only because of a technicality, such as fixing a
+  universe level (`ZFSet.{0}`), where the proof is identical at every level.
+  Strict `faithful` stays false. Reports give two rates: strict, and lenient
+  (counting harmless specializations as faithful).
+- `notes`: one line on the reasoning, especially for failures.
+
+Field added after the first runs: a missing `harmless_specialization` means
+"not flagged."
+
+## Universe levels
+
+- No annotation (`ZFSet`, `Ordinal`): auto-generalized, so equivalent to the
+  polymorphic reference.
+- Explicit `.{u}` in the theorem header: also generalized, so equivalent.
+- Explicit number (`.{0}`): a specialization, so `weaker`.
+
+## Failure categories (taxonomy so far)
+
+- Compiles but false (e.g. `no_universal_set` over a fixed type)
+- Dropped hypothesis / vacuous statement
+- Wrong type or structure (set vs. class, ordinal vs. cardinal)
+- Universe specialization
+- Hallucinated or renamed lemma (compile failure)
+
+## File naming
+
+`<model>_<what it is>_<graded?>.json`, lowercase with underscores.
+Examples: `haiku_baseline15_graded.json`, `haiku_toy5_run1_zfset0_graded.json`.
+`toy5` marks five-entry smoke tests. Add `_graded` only when grading is finished.

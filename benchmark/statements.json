@@ -81,21 +81,22 @@
     "tier": 3,
     "natural_language": "There is no set of all sets.",
     "reference_lean": "theorem no_universal_set : ¬ ∃ V : ZFSet, ∀ x : ZFSet, x ∈ V := by sorry",
-    "notes": "Faithful needs ZFSet. Wrong versions are common: ∃ V : Set (Set α) with a quantifier over Set α is a statement about subsets of one type, which is not the same claim. Also check for a version that quantifies over ZFSet.{0} (record it as a universe specialization, as in no_self_membership)."
+    "notes": "Faithful needs ZFSet. Common wrong version: ∃ V : Set (Set α) quantifying over subsets of a fixed type, which is false (Set.univ is a witness), not just a different claim. Also check for ZFSet.{0} specializations (record under harmless_specialization if the proof is the same at all levels)."
+    
   },
   {
     "id": "dedekind_infinite",
     "tier": 3,
     "natural_language": "A set is infinite if and only if it is in bijection with a proper subset of itself.",
     "reference_lean": "theorem infinite_iff_dedekind {α : Type*} (A : Set α) : A.Infinite ↔ ∃ B : Set α, B ⊂ A ∧ Nonempty (A ≃ B) := by sorry",
-    "notes": "Faithful: strict subset (⊂, not ⊆), a bijection (Equiv) with that subset, and an iff. With ⊆ the right side is trivially true for every A. The forward direction is a theorem in Lean because Mathlib is classical, but in ZF it needs choice; remark for the writeup. Watch for Function.Injective alone, which is weaker as stated."
+    "notes": "Faithful: strict subset (⊂, not ⊆), a bijection (Equiv) with that subset, and an iff. With ⊆ the right side is trivially true for every A. The forward direction is a theorem in Lean because Mathlib is classical, but in ZF it needs choice; remark for the writeup. Watch for Function.Injective alone, which is weaker as stated. Type-level version (Infinite α ↔ ∃ s : Set α, s ≠ Set.univ ∧ Nonempty (α ≃ s)) is equivalent. Check strictness: s ≠ Set.univ or s ⊂ Set.univ is right; s ⊆ Set.univ makes the right side trivially true.”"
   },
   {
     "id": "aleph_one_regular",
     "tier": 3,
     "natural_language": "The cofinality of ω₁ is ω₁.",
     "reference_lean": "theorem cof_omega_one : (Cardinal.aleph 1).ord.cof = Cardinal.aleph 1 := by sorry",
-    "notes": "ω₁ can mean the ordinal or the cardinal ℵ₁, which is the initial ordinal in Lean (Cardinal.ord). Check that the model takes the cofinality of the ordinal, and that the right side is the cardinal ℵ₁. Wrong versions: cof = ω (that is cof ω₁'s predecessor behavior), or confusing ℵ₁ with the continuum. Verify the argument type of Cardinal.aleph in your version."
+    "notes": "ω₁ can mean the ordinal or the cardinal ℵ₁, which is the initial ordinal in Lean (Cardinal.ord). Check that the model takes the cofinality of the ordinal, and that the right side is the cardinal ℵ₁. Verify the argument type of Cardinal.aleph. Wrong versions: cofinality of ω instead of ω₁, cof = ω (false, since ℵ₁ is regular), confusing ℵ₁ with the continuum. or taking cof of the cardinal ℵ₁ without .ord (a type error)."
   },
   {
     "id": "continuum_hypothesis",
