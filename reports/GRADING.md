@@ -33,7 +33,8 @@ Field added after the first runs: a missing `harmless_specialization` means
 - No annotation (`ZFSet`, `Ordinal`): auto-generalized, so equivalent to the
   polymorphic reference.
 - Explicit `.{u}` in the theorem header: also generalized, so equivalent.
-- Explicit number (`.{0}`): a specialization, so `weaker`.
+- Explicit number (`.{0}`): a specialization, so a priori `weaker`.
+- A fixed universe level is equivalent when the statement mentions only specific objects that exist at every level (ℕ, ℝ, 1, ω). It is weaker with harmless_specialization when the statement quantifies over a universe-dependent range (all types, all sets in ZFSet.{0}) and a universe-polymorphic version was intended.
 
 ## Failure categories (taxonomy so far)
 

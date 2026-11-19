@@ -1,0 +1,56 @@
+file: reports/haiku_baseline15_n5_graded.json
+model(s): claude-haiku-5-5 | temperature: None (None = API default)
+statements: 15 | samples recorded: 74 | API errors: 1
+compile rate: 100.0%
+
+strict faithful rate:  83.8%
+lenient faithful rate: 97.3% (counts harmless specializations)
+
+by tier (strict):
+  tier 1: 100.0% of 10 samples
+  tier 2: 85.0% of 40 samples
+  tier 3: 75.0% of 24 samples
+
+by relation:
+  equivalent: 62
+  weaker: 10
+  different: 2
+
+per statement (strict / lenient):
+  inter_subset_left                   tier 1  5/5  5/5
+  de_morgan_union                     tier 1  5/5  5/5
+  cantor_surjection                   tier 2  0/5  5/5
+  countable_union                     tier 2  5/5  5/5
+  no_self_membership                  tier 3  4/5  5/5
+  schroeder_bernstein                 tier 2  5/5  5/5
+  ordinal_addition_noncommutative     tier 2  5/5  5/5
+  ordinals_well_ordered               tier 2  5/5  5/5
+  cantor_cardinality                  tier 2  4/5  5/5
+  zorn_lemma                          tier 2  5/5  5/5
+  infinite_cardinal_idempotent        tier 2  5/5  5/5
+  no_universal_set                    tier 3  0/5  3/5
+  dedekind_infinite                   tier 3  5/5  5/5
+  aleph_one_regular                   tier 3  4/4  4/4
+  continuum_hypothesis                tier 3  5/5  5/5
+
+pass@k (mean over statements):
+  k=1: strict 84.0% | lenient 97.3%
+  k=2: strict 86.7% | lenient 99.3%
+  k=3: strict 86.7% | lenient 100.0%
+  k=4: strict 86.7% | lenient 100.0%
+
+not strictly faithful:
+  cantor_surjection #0 [weaker]: Specialized to universe-0
+  cantor_surjection #1 [weaker]: Specialized to universe-0
+  cantor_surjection #2 [weaker]: Specialized to universe-0
+  cantor_surjection #3 [weaker]: Specialized to universe-0
+  cantor_surjection #4 [weaker]: Specialized to universe 0
+  no_self_membership #2 [weaker]: Specialized to universe 0
+  cantor_cardinality #1 [weaker]: Specialized to universe 0
+  no_universal_set #0 [weaker]: Specialized to universe 0
+  no_universal_set #1 [weaker]: Specialized to universe 0
+  no_universal_set #2 [different]: False. Set.univ is counterexample. Set (Set α) and Set α are different types. Collection of all subsets of α exists one level up with no problem.
+  no_universal_set #3 [weaker]: Specialized to universe 0
+  no_universal_set #4 [different]: False. Same as above. Additionally specialized to universe 0.
+
+tokens: 16014 in, 27166 out

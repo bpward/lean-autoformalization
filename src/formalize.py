@@ -55,7 +55,7 @@ def formalize(client, model, statement, temperature=None):
         **kwargs,
     )
     text = "".join(block.text for block in reply.content if block.type == "text")
-    return text, reply.usage.input_tokens, reply.usage.output_tokens
+    return text, reply.usage.input_tokens, reply.usage.output_tokens, reply.stop_reason
 
 
 def save_results(results, out_path):
@@ -91,6 +91,10 @@ def main():
     check_cache = {}  # normalized code -> (success, errors): identical code is compiled once
     first_seen = {}   # (id, normalized code) -> sample_index of its first occurrence
 
+    raw, tokens_in, tokens_out, stop_reason = formalize(
+                    client, args.model, entry["natural_language"], args.temperature
+                )
+
     for entry in statements:
         for sample_index in range(args.samples):
             record = {
@@ -115,6 +119,18 @@ def main():
                 print(f"API ERR {entry['id']} #{sample_index}")
                 continue
 
+            if not raw.strip():
+                record.update(
+                    raw_output=raw, lean_code=None, compiles=False,
+                    errors=[f"empty response (stop_reason={stop_reason})"],
+                    input_tokens=tokens_in, output_tokens=tokens_out,
+                    stop_reason=stop_reason,
+                )
+                results.append(record)
+                save_results(results, out_path)
+                print(f"EMPTY   {entry['id']} #{sample_index}")
+                continue
+
             lean_code = extract_lean(raw)
             key = normalize_code(lean_code)
             if key in check_cache:
@@ -132,6 +148,7 @@ def main():
                 lean_code=lean_code,
                 compiles=success,
                 errors=errors,
+                stop_reason=stop_reason,
                 input_tokens=tokens_in,
                 output_tokens=tokens_out,
                 duplicate_of=duplicate_of,

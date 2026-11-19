@@ -29,6 +29,9 @@ def check(lean_code, timeout=120, project_dir=LEAN_PROJECT_DIR, allow_sorry=Fals
     success is True only if Lean reports no errors and the code does not
     rely on `sorry` (except in the case allow_sorry=True, used for benchmark Lean code). errors is a list of human-readable strings.
     """
+    if not lean_code.strip():
+        return False, ["empty code"]
+    
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "Snippet.lean"
         path.write_text(lean_code, encoding="utf-8")  
