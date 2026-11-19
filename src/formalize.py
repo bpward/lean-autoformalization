@@ -55,14 +55,14 @@ def normalize_code(code):
     return " ".join(code.split())
 
 
-def formalize(client, model, statement, system_prompt, temperature=None):
+def formalize(client, model, statement, system_prompt, temperature=None, max_tokens=1000):
     """Return (raw reply text, input tokens, output tokens, stop reason) for one statement."""
     kwargs = {}
     if temperature is not None:
         kwargs["temperature"] = temperature
     reply = client.messages.create(
         model=model,
-        max_tokens=1000,
+        max_tokens=max_tokens,
         system=system_prompt,
         messages=[{"role": "user", "content": f"Statement: {statement}"}],
         **kwargs,
@@ -86,6 +86,8 @@ def main():
     parser.add_argument("--samples", type=int, default=1, help="attempts per statement")
     parser.add_argument("--temperature", type=float, default=None,
                         help="sampling temperature; omit to use the API default")
+    parser.add_argument("--max-tokens", type=int, default=1000,
+                        help="cap on reply length; raise it if replies stop at max_tokens")
     parser.add_argument("--prompt", choices=sorted(PROMPTS), default="baseline",
                         help="which system prompt variant to use")
     args = parser.parse_args()
@@ -100,9 +102,11 @@ def main():
         statements = statements[: args.limit]
 
     RESULTS_DIR.mkdir(exist_ok=True)
+    cap_tag = "" if args.max_tokens == 1000 else f"_mt{args.max_tokens}"
     out_path = RESULTS_DIR / (
-        f"{args.model}_{args.prompt}_n{args.samples}_{datetime.now():%Y%m%d_%H%M%S}.json"
+        f"{args.model}_{args.prompt}{cap_tag}_n{args.samples}_{datetime.now():%Y%m%d_%H%M%S}.json"
     )
+    
     print(f"prompt variant: {args.prompt}")
     print(f"saving results to {out_path}\n")
 
@@ -121,11 +125,12 @@ def main():
                 "prompt_variant": args.prompt,
                 "sample_index": sample_index,
                 "temperature": args.temperature,
+                "max_tokens": args.max_tokens,
                 "date": datetime.now().isoformat(timespec="seconds"),
             }
             try:
                 raw, tokens_in, tokens_out, stop_reason = formalize(
-                    client, args.model, entry["natural_language"], system_prompt, args.temperature
+                    client, args.model, entry["natural_language"], system_prompt, args.temperature, args.max_tokens,
                 )
             except anthropic.APIError as e:
                 record.update(raw_output=None, lean_code=None, compiles=False,

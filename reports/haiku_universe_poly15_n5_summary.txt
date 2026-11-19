@@ -1,0 +1,46 @@
+file: reports/haiku_universe_poly15_n5_graded.json
+model(s): claude-haiku-5-5 | temperature: None (None = API default)
+prompt variant(s): universe_poly
+statements: 15 | samples recorded: 75 | API errors: 0
+compile rate: 100.0%
+
+strict faithful rate:  98.7%
+lenient faithful rate: 98.7% (counts harmless specializations)
+
+by tier (strict):
+  tier 1: 100.0% of 10 samples
+  tier 2: 100.0% of 40 samples
+  tier 3: 96.0% of 25 samples
+
+by relation:
+  equivalent: 74
+  different: 1
+
+per statement (strict / lenient):
+  inter_subset_left                   tier 1  5/5  5/5
+  de_morgan_union                     tier 1  5/5  5/5
+  cantor_surjection                   tier 2  5/5  5/5
+  countable_union                     tier 2  5/5  5/5
+  no_self_membership                  tier 3  5/5  5/5
+  schroeder_bernstein                 tier 2  5/5  5/5
+  ordinal_addition_noncommutative     tier 2  5/5  5/5
+  ordinals_well_ordered               tier 2  5/5  5/5
+  cantor_cardinality                  tier 2  5/5  5/5
+  zorn_lemma                          tier 2  5/5  5/5
+  infinite_cardinal_idempotent        tier 2  5/5  5/5
+  no_universal_set                    tier 3  4/5  4/5
+  dedekind_infinite                   tier 3  5/5  5/5
+  aleph_one_regular                   tier 3  5/5  5/5
+  continuum_hypothesis                tier 3  5/5  5/5
+
+pass@k (mean over statements):
+  k=1: strict 98.7% | lenient 98.7%
+  k=2: strict 100.0% | lenient 100.0%
+  k=3: strict 100.0% | lenient 100.0%
+  k=4: strict 100.0% | lenient 100.0%
+  k=5: strict 100.0% | lenient 100.0%
+
+not strictly faithful:
+  no_universal_set #1 [different]: Stated Cantor's Theorem (no surjection α → Set α). True but unrelated statement. Compiles.
+
+tokens: 23500 in, 30403 out
