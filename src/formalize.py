@@ -17,7 +17,8 @@ RESULTS_DIR = ROOT / "results"
 PREAMBLE = "import Mathlib\n\n"
 DEFAULT_MODEL = "claude-haiku-5-5"
 
-SYSTEM_PROMPT = """You are an expert in Lean 4 and Mathlib. Translate the given mathematical \
+# Baseline prompt: do not edit this text, or new runs stop being comparable to old reports.
+BASELINE_PROMPT = """You are an expert in Lean 4 and Mathlib. Translate the given mathematical \
 statement into a Lean 4 theorem statement.
 
 Rules:
@@ -27,6 +28,18 @@ Rules:
 - Use `:= by sorry` as the proof. Do not attempt to prove it.
 - Be faithful to the statement: do not add hypotheses it does not contain and do not change its meaning.
 - Write nothing outside the code block."""
+
+# Variant: the baseline plus ONE extra rule about universe levels.
+UNIVERSE_RULE = (
+    "- State the theorem universe-polymorphically: use `Type*` (or declare universe "
+    "parameters, e.g. `theorem formalized.{u}`) and never fix a universe level such as "
+    "`Type` or `.{0}`, unless the statement only involves specific fixed objects like ℕ or ℝ.\n"
+)
+_LAST_RULE = "- Write nothing outside the code block."
+assert _LAST_RULE in BASELINE_PROMPT
+UNIVERSE_POLY_PROMPT = BASELINE_PROMPT.replace(_LAST_RULE, UNIVERSE_RULE + _LAST_RULE)
+
+PROMPTS = {"baseline": BASELINE_PROMPT, "universe_poly": UNIVERSE_POLY_PROMPT}
 
 
 def extract_lean(reply_text):
@@ -42,15 +55,15 @@ def normalize_code(code):
     return " ".join(code.split())
 
 
-def formalize(client, model, statement, temperature=None):
-    """Return (raw reply text, input tokens, output tokens) for one statement."""
+def formalize(client, model, statement, system_prompt, temperature=None):
+    """Return (raw reply text, input tokens, output tokens, stop reason) for one statement."""
     kwargs = {}
     if temperature is not None:
         kwargs["temperature"] = temperature
     reply = client.messages.create(
         model=model,
         max_tokens=1000,
-        system=SYSTEM_PROMPT,
+        system=system_prompt,
         messages=[{"role": "user", "content": f"Statement: {statement}"}],
         **kwargs,
     )
@@ -73,7 +86,10 @@ def main():
     parser.add_argument("--samples", type=int, default=1, help="attempts per statement")
     parser.add_argument("--temperature", type=float, default=None,
                         help="sampling temperature; omit to use the API default")
+    parser.add_argument("--prompt", choices=sorted(PROMPTS), default="baseline",
+                        help="which system prompt variant to use")
     args = parser.parse_args()
+    system_prompt = PROMPTS[args.prompt]
 
     load_dotenv()
     client = anthropic.Anthropic(timeout=60.0)
@@ -84,16 +100,15 @@ def main():
         statements = statements[: args.limit]
 
     RESULTS_DIR.mkdir(exist_ok=True)
-    out_path = RESULTS_DIR / f"{args.model}_n{args.samples}_{datetime.now():%Y%m%d_%H%M%S}.json"
+    out_path = RESULTS_DIR / (
+        f"{args.model}_{args.prompt}_n{args.samples}_{datetime.now():%Y%m%d_%H%M%S}.json"
+    )
+    print(f"prompt variant: {args.prompt}")
     print(f"saving results to {out_path}\n")
 
     results = []
-    check_cache = {}  # normalized code -> (success, errors): identical code is compiled once
-    first_seen = {}   # (id, normalized code) -> sample_index of its first occurrence
-
-    raw, tokens_in, tokens_out, stop_reason = formalize(
-                    client, args.model, entry["natural_language"], args.temperature
-                )
+    check_cache = {}
+    first_seen = {}
 
     for entry in statements:
         for sample_index in range(args.samples):
@@ -103,13 +118,14 @@ def main():
                 "natural_language": entry["natural_language"],
                 "reference_lean": entry["reference_lean"],
                 "model": args.model,
+                "prompt_variant": args.prompt,
                 "sample_index": sample_index,
-                "temperature": args.temperature,  # null means the API default
+                "temperature": args.temperature,
                 "date": datetime.now().isoformat(timespec="seconds"),
             }
             try:
-                raw, tokens_in, tokens_out = formalize(
-                    client, args.model, entry["natural_language"], args.temperature
+                raw, tokens_in, tokens_out, stop_reason = formalize(
+                    client, args.model, entry["natural_language"], system_prompt, args.temperature
                 )
             except anthropic.APIError as e:
                 record.update(raw_output=None, lean_code=None, compiles=False,
@@ -139,7 +155,6 @@ def main():
                 success, errors = check(PREAMBLE + lean_code, allow_sorry=True)
                 check_cache[key] = (success, errors)
 
-            # If an earlier sample of this statement produced the same code, point to it.
             first = first_seen.setdefault((entry["id"], key), sample_index)
             duplicate_of = None if first == sample_index else first
 
@@ -148,9 +163,9 @@ def main():
                 lean_code=lean_code,
                 compiles=success,
                 errors=errors,
-                stop_reason=stop_reason,
                 input_tokens=tokens_in,
                 output_tokens=tokens_out,
+                stop_reason=stop_reason,
                 duplicate_of=duplicate_of,
                 faithful=None,
                 relation=None,

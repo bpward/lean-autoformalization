@@ -68,6 +68,8 @@ def main():
 
     print(f"file: {args.path}")
     print(f"model(s): {', '.join(models)} | temperature: {', '.join(temps)} (None = API default)")
+    variants = sorted({r.get("prompt_variant", "baseline") for r in usable})
+    print(f"prompt variant(s): {', '.join(variants)}")
     print(f"statements: {len(by_id)} | samples recorded: {len(usable)} | API errors: {api_errors}")
     print(f"compile rate: {rate(usable, lambda r: r['compiles']):.1%}")
 
