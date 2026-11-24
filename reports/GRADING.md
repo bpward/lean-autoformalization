@@ -28,6 +28,14 @@ anticipate.
 Field added after the first runs: a missing `harmless_specialization` means
 "not flagged."
 
+## Tiers
+- `tier 4`: statements that need inline constructions on top of Mathlib's order and club API, many valid encodings, often independent of ZFC.
+
+### `kind` field
+- `uses_mathlib`: the central notion is defined in Mathlib; the model must find and apply it.
+- `from_scratch`: the central notion is not in Mathlib; the model builds it inline.
+Entries without a `kind` field (batches 1 and 2) are mostly standard material and count as `uses_mathlib`.
+
 ## Universe levels
 
 - No annotation (`ZFSet`, `Ordinal`): auto-generalized, so equivalent to the

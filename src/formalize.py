@@ -152,6 +152,7 @@ def main():
                 "id": entry["id"],
                 "tier": entry["tier"],
                 "batch": entry.get("batch",1),
+                "kind": entry.get("kind", "uses_mathlib"),
                 "natural_language": entry["natural_language"],
                 "reference_lean": entry["reference_lean"],
                 "model": args.model,

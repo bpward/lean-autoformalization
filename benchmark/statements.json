@@ -106,63 +106,155 @@
     "notes": "Independent of ZFC, so this can never be proved or refuted: it exists to check statement fidelity only. Faithful: both strict inequalities, a set of reals (any set works, since a counterexample can be moved into ℝ). Equivalent alternative: Cardinal.aleph 1 = Cardinal.continuum, which needs choice to be equivalent. Watch for ≤ instead of <, and for the Generalized CH being stated instead."
   },
   {
-    "id": "no_max_ordinal", "tier": 2, "batch": 2,
+    "id": "no_max_ordinal", 
+    "tier": 2, 
+    "batch": 2,
     "natural_language": "There is no largest ordinal.",
     "reference_lean": "theorem no_max_ordinal.{u} : ¬ ∃ o : Ordinal.{u}, ∀ p : Ordinal.{u}, p ≤ o := by sorry",
     "notes": "Trap: ∀ p, p < o is false at p = o, so the negation is trivially true and compiles. Quantifying over Ordinal.{u}: a fixed .{0} is a weaker version."
   },
   {
-    "id": "ordinal_mult_distributivity", "tier": 3, "batch": 2,
+    "id": "ordinal_mult_distributivity", 
+    "tier": 3, 
+    "batch": 2,
     "natural_language": "Ordinal multiplication distributes over addition on the left, a(b + c) = ab + ac, but not on the right.",
     "reference_lean": "theorem ord_mul_distrib.{u} : (∀ a b c : Ordinal.{u}, a * (b + c) = a * b + a * c) ∧ ¬ (∀ a b c : Ordinal.{u}, (a + b) * c = a * c + b * c) := by sorry",
     "notes": "Witness for the failure: (1+1)·ω = ω but 1·ω + 1·ω = ω+ω ≠ ω. Wrong: sides swapped, both laws stated true, one conjunct only. An ∃ counterexample phrasing of the second conjunct is equivalent."
   },
   {
-    "id": "cardinal_set_bounded", "tier": 3, "batch": 2,
+    "id": "cardinal_set_bounded", 
+    "tier": 3, 
+    "batch": 2,
     "natural_language": "Every set of cardinals has an upper bound.",
     "reference_lean": "theorem card_set_bdd.{u} (S : Set Cardinal.{u}) (hS : Small.{u} S) : BddAbove S := by sorry",
     "notes": "Set vs class: a Set Cardinal.{u} can be all cardinals, so the plain version ∀ S : Set Cardinal, BddAbove S compiles but is false. Faithful needs the smallness hypothesis. If the Small coercion fails, try Small.{u} ↥S. Smallness can be encoded by indexing by a type in a lower universe."
   },
   {
-    "id": "infinite_has_countable_subset", "tier": 3, "batch": 2,
+    "id": "infinite_has_countable_subset", 
+    "tier": 3, 
+    "batch": 2,
     "natural_language": "Every infinite set has a countably infinite subset.",
     "reference_lean": "theorem inf_countable_subset {α : Type*} (A : Set α) (hA : A.Infinite) : ∃ B : Set α, B ⊆ A ∧ B.Infinite ∧ B.Countable := by sorry",
     "notes": "Trap: dropping B.Infinite lets B = ∅, so the statement is trivially true. Equivalent: Nonempty (ℕ ↪ A). Needs countable choice in ZF, which Lean hides."
   },
   {
-    "id": "no_descending_membership_chain", "tier": 3, "batch": 2,
+    "id": "no_descending_membership_chain", 
+    "tier": 3, 
+    "batch": 2,
     "natural_language": "There is no infinite sequence of sets x₀, x₁, x₂, … in which each x_(n+1) is a member of x_n.",
     "reference_lean": "theorem no_descending_chain.{u} : ¬ ∃ f : ℕ → ZFSet.{u}, ∀ n, f (n + 1) ∈ f n := by sorry",
     "notes": "Trap: the reversed direction f n ∈ f (n+1) compiles but is false (the von Neumann naturals are an ascending chain). Needs ZFSet; Set α versions are about a fixed type."
   },
   {
-    "id": "hartogs", "tier": 3, "batch": 2,
+    "id": "hartogs",
+    "tier": 3, 
+    "batch": 2,
     "natural_language": "For every set A there is an ordinal that does not inject into A.",
     "reference_lean": "theorem hartogs.{u} (α : Type u) : ∃ o : Ordinal.{u}, IsEmpty (o.ToType ↪ α) := by sorry",
     "notes": "Equivalent: ¬ o.card α ≤ Cardinal.mk α. The version Cardinal.mk α < o.card is classically equivalent but needs choice in ZF, grade it as equivalent in Lean and note it."
   },
   {
-    "id": "countable_ordinal_embeds_in_rationals", "tier": 3, "batch": 2,
+    "id": "countable_ordinal_embeds_in_rationals", 
+    "tier": 3,
+    "batch": 2,
     "natural_language": "Every countable ordinal can be order-embedded into the rationals.",
     "reference_lean": "theorem ord_embeds_rat (o : Ordinal.{0}) (ho : o < (Cardinal.aleph 1).ord) : ∃ f : o.ToType → ℚ, StrictMono f := by sorry",
     "notes": "Trap: Weakly monotone allows a constant map and is trivial. ℚ forces universe 0, which is equivalent here under the rubric. Countable as o.card ≤ ℵ₀ is equivalent."
   },
   {
-    "id": "countable_sup_below_omega1", "tier": 3, "batch": 2,
+    "id": "countable_sup_below_omega1", 
+    "tier": 3,
+    "batch": 2,
     "natural_language": "The supremum of countably many countable ordinals is a countable ordinal.",
     "reference_lean": "theorem sup_countable_ordinals (f : ℕ → Ordinal.{u}) (hf : ∀ n, f n < (Cardinal.aleph 1).ord) : iSup f < (Cardinal.aleph 1).ord := by sorry",
     "notes": "Trap: ≤ instead of < is trivial. Models may use the older Ordinal.sup. ℕ-indexed families are small, so boundedness is automatic by Replacement."
   },
   {
-    "id": "countable_iff_surjection", "tier": 2, "batch": 2,
+    "id": "countable_iff_surjection", 
+    "tier": 2,
+    "batch": 2,
     "natural_language": "A nonempty set is countable if and only if it is the image of a function from the natural numbers.",
     "reference_lean": "theorem countable_iff_surj {α : Type*} (A : Set α) (hA : A.Nonempty) : A.Countable ↔ ∃ f : ℕ → α, Set.range f = A := by sorry",
     "notes": "Trap: dropping Nonempty makes it false for A = ∅ (a range of ℕ is never empty), yet it compiles."
   },
   {
-    "id": "every_set_well_orderable", "tier": 2, "batch": 2,
+    "id": "every_set_well_orderable", 
+    "tier": 2,
+    "batch": 2,
     "natural_language": "Every set can be well-ordered.",
     "reference_lean": "theorem exists_well_order'.{u} (α : Type u) : ∃ r : α → α → Prop, IsWellOrder α r := by sorry",
     "notes": "Trap: only well-foundedness (WellFounded r) is trivially satisfied by the empty relation. Faithful needs totality, which IsWellOrder includes. Needs choice. ZFC-equivalent variants: ∃ f : α → Ordinal, Injective f; ∃ o : Ordinal, ∃ f : α → o, Function.Bijective f; etc."
+  },
+  {
+    "id": "diamond_omega1",
+    "tier": 4,
+    "batch": 3,
+    "kind": "uses_mathlib",
+    "natural_language": "There exists a sequence A_α for α < ω₁ such that for every set X ⊆ ω₁ there are stationarily many α with X ∩ α = A_α.",
+    "reference_lean": "theorem diamond_omega1 : ∃ A : (Cardinal.aleph 1).ord.ToType → Set (Cardinal.aleph 1).ord.ToType, (∀ α, A α ⊆ Set.Iio α) ∧ ∀ X : Set (Cardinal.aleph 1).ord.ToType, IsStationary {α | X ∩ Set.Iio α = A α} := by sorry",
+    "notes": "Watch for: stationary weakened to 'for some α'. 'for all α' in place of stationary. X ∩ α = A α softened to ⊆. Accepted variant: A α ⊆ α dropped."
+  },
+  {
+    "id": "square_omega1",
+    "tier": 4,
+    "batch": 3,
+    "kind": "uses_mathlib",
+    "natural_language": "There exists a sequence C_α for limit ordinals α < ω₂ with each C_α club in α, of order type at most ω₁, such that if β is a limit point of C_α then C_β = C_α ∩ β.",
+    "reference_lean": "theorem square_omega1 : ∃ C : Ordinal → Set Ordinal, ∀ α : Ordinal, α < (Cardinal.aleph 2).ord → α ≠ 0 → (∀ β < α, β + 1 < α) → C α ⊆ Set.Iio α ∧ (∀ γ < α, ∃ δ ∈ C α, γ < δ) ∧ (∀ β < α, β ≠ 0 → (∀ γ < β, ∃ δ ∈ C α, γ < δ ∧ δ < β) → β ∈ C α) ∧ (∀ x ∈ C α, (C α ∩ Set.Iio x).Countable) ∧ (∀ β < α, β ≠ 0 → (∀ γ < β, ∃ δ ∈ C α, γ < δ ∧ δ < β) → C β = C α ∩ Set.Iio β) := by sorry",
+    "notes": "Watch for: stationary weakened to 'for some α'. 'for all α' in place of stationary. X ∩ α = C_α softened to ⊆. Accepted variant: C_α ⊆ α dropped."
+  },
+  {
+    "id": "konig",
+    "tier": 3,
+    "batch": 3,
+    "kind": "uses_mathlib",
+    "natural_language": "For any infinite cardinal κ, κ^cf κ > κ.",
+    "reference_lean": "theorem konig' (κ : Cardinal.{u}) (h : Cardinal.aleph0 ≤ κ) : κ ^ κ.ord.cof > κ := by sorry",
+    "notes": "Watch for: the strict inequality is crucial. Dropping the infiniteness hypothesis gives a false statement that compiles. Also watch for a model that takes the cofinality of the wrong object. (A recall control for the library's lt_power_cof_ord theorem.)"
+  },
+  {
+    "id": "closure_club",
+    "tier": 4,
+    "batch": 3,
+    "kind": "uses_mathlib",
+    "natural_language": "If κ is a regular uncountable cardinal, then any function κ → κ has a club set of closure points.",
+    "reference_lean": "theorem closure_club (κ : Cardinal.{u}) (hκ : κ.IsRegular) (hunc : Cardinal.aleph0 < κ) (f : κ.ord.ToType → κ.ord.ToType) : IsClub {α | ∀ β < α, f β < α} := by sorry",
+    "notes": "The regularity and uncountability of κ are crucial. Expressing closure points correctly is important."
+  },
+  {
+    "id": "diag_club",
+    "tier": 4,
+    "batch": 3,
+    "kind": "uses_mathlib",
+    "natural_language": "For any regular uncountable cardinal κ, the diagonal intersection of a κ-sequence of club subsets of κ is club.",
+    "reference_lean": "theorem diag_club (κ : Cardinal.{u}) (hκ : κ.IsRegular) (hunc : Cardinal.aleph0 < κ) (C : κ.ord.ToType → Set κ.ord.ToType) (h : ∀ α, IsClub (C α)) : IsClub {β | ∀ α < β, β ∈ C α} := by sorry",
+    "notes": "The regularity and uncountability of κ are crucial. Watch for regular intersection, which is false."
+  },
+  {
+    "id": "disjoint_stationary",
+    "tier": 4,
+    "batch": 3,
+    "kind": "uses_mathlib",
+    "natural_language": "For any regular uncountable cardinal κ, there exist two disjoint stationary subsets of κ.",
+    "reference_lean": "theorem disjoint_stationary (κ : Cardinal.{u}) (hκ : κ.IsRegular) (hunc : Cardinal.aleph0 < κ) : ∃ S T : Set κ.ord.ToType, IsStationary S ∧ IsStationary T ∧ Disjoint S T := by sorry",
+    "notes": "The regularity and uncountability of κ are crucial. 'Stationary' replaced by 'unbounded' or 'nonempty' makes it trivially true. Needs Choice (fails under AD)."
+  },
+  {
+    "id": "solovay",
+    "tier": 4,
+    "batch": 3,
+    "kind": "uses_mathlib",
+    "natural_language": "For any regular uncountable cardinal κ, any stationary subset of κ can be partitioned into κ many stationary subsets.",
+    "reference_lean": "theorem solovay (κ : Cardinal.{u}) (hκ : κ.IsRegular) (hunc : Cardinal.aleph0 < κ) (S : Set κ.ord.ToType) (hS : IsStationary S) : ∃ P : κ.ord.ToType → Set κ.ord.ToType, (∀ i, IsStationary (P i)) ∧ (∀ i j, i ≠ j → Disjoint (P i) (P j)) ∧ (⋃ i, P i) = S := by sorry",
+    "notes": "The regularity and uncountability of κ are crucial. Traps: disjointness dropped, index set too small, contained in S. Dropping the union condition but keeping P i ⊆ S is equivalent."
+  },
+  {
+    "id": "mostowki",
+    "tier": 4,
+    "batch": 3,
+    "kind": "from_scratch",
+    "natural_language": "Every well-founded extensional relation on a type is isomorphic to ∈ on some transitive set.",
+    "reference_lean": "theorem mostowski.{u} (α : Type u) (r : α → α → Prop) (hwf : WellFounded r) (hext : ∀ x y, (∀ z, r z x ↔ r z y) → x = y) : ∃ (T : ZFSet.{u}) (f : α ≃ {z : ZFSet.{u} // z ∈ T}), (∀ y ∈ T, ∀ z ∈ y, z ∈ T) ∧ ∀ x y, r x y ↔ (f x).1 ∈ (f y).1 := by sorry",
+    "notes": "The relation must be well-founded and extensional, otherwise false. Transitivity dropped is weaker but true. Textbook recursive definition of collapse map without injectivity claim (granted by extensionality) is weaker. Well-order as hypothesis is a weaker claim. Pure types instead of sets is different; shares the ZFSet representation with no_universal_set and no_descending_membership_chain."
   }
 ]
