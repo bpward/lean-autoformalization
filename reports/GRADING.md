@@ -49,3 +49,17 @@ Field added after the first runs: a missing `harmless_specialization` means
 `<model>_<what it is>_<graded?>.json`, lowercase with underscores.
 Examples: `haiku_baseline15_graded.json`, `haiku_toy5_run1_zfset0_graded.json`.
 `toy5` marks five-entry smoke tests. Add `_graded` only when grading is finished.
+
+## Lifting a bound to a higher universe
+
+When a statement quantifies over a large collection (e.g. `Set Cardinal.{u}`, which can
+be as large as all cardinals of universe `u`) and the model puts the conclusion one
+universe up (e.g. `∃ c : Cardinal.{u+1}, ∀ x ∈ S, Cardinal.lift x ≤ c`), grade it
+`equivalent` if the statement is true, nontrivial, and captures the English claim. It
+avoids the set/class obstruction without a smallness hypothesis, so it is incomparable
+with a `Small`-hypothesis reference as a Lean statement but faithful to the English.
+Mark such grades as borderline in `notes`.
+
+## Smallness encoded by indexing
+
+A family indexed by a type in a universe no larger than the values' universe encodes smallness; grade equivalent when the statement is true and matches the English claim.

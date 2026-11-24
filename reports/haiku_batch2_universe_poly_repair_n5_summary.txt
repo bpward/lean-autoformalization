@@ -1,0 +1,39 @@
+file: reports/haiku_batch2_universe_poly_repair_n5_graded.json
+model(s): claude-haiku-5-5 | temperature: None (None = API default)
+prompt variant(s): universe_poly
+statements: 10 | samples recorded: 50 | API errors: 0
+compile rate: 100.0%
+repaired samples: 10 (rounds: {2: 3, 1: 7})
+compile after repair: 10/10
+strictly faithful after repair: 10/10
+
+strict faithful rate:  100.0%
+lenient faithful rate: 100.0% (counts harmless specializations)
+
+by tier (strict):
+  tier 2: 100.0% of 15 samples
+  tier 3: 100.0% of 35 samples
+
+by relation:
+  equivalent: 50
+
+per statement (strict / lenient):
+  no_max_ordinal                      tier 2  5/5  5/5
+  ordinal_mult_distributivity         tier 3  5/5  5/5
+  cardinal_set_bounded                tier 3  5/5  5/5
+  infinite_has_countable_subset       tier 3  5/5  5/5
+  no_descending_membership_chain      tier 3  5/5  5/5
+  hartogs                             tier 3  5/5  5/5
+  countable_ordinal_embeds_in_rationals tier 3  5/5  5/5
+  countable_sup_below_omega1          tier 3  5/5  5/5
+  countable_iff_surjection            tier 2  5/5  5/5
+  every_set_well_orderable            tier 2  5/5  5/5
+
+pass@k (mean over statements):
+  k=1: strict 100.0% | lenient 100.0%
+  k=2: strict 100.0% | lenient 100.0%
+  k=3: strict 100.0% | lenient 100.0%
+  k=4: strict 100.0% | lenient 100.0%
+  k=5: strict 100.0% | lenient 100.0%
+
+tokens: 24602 in, 42922 out

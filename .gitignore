@@ -227,3 +227,9 @@ notes/
 
 # results
 results/
+
+# Extracted training data (regenerable with src/extract_mathlib.py)
+data/
+
+# Personal Lean scratch file
+lean_project/Scratch.lean

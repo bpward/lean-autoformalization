@@ -72,6 +72,15 @@ def main():
     print(f"prompt variant(s): {', '.join(variants)}")
     print(f"statements: {len(by_id)} | samples recorded: {len(usable)} | API errors: {api_errors}")
     print(f"compile rate: {rate(usable, lambda r: r['compiles']):.1%}")
+    
+    repaired = [r for r in usable if r.get("repair_rounds", 0) > 0]
+    if repaired:
+        print(f"repaired samples: {len(repaired)} "
+              f"(rounds: {dict(Counter(r['repair_rounds'] for r in repaired))})")
+        print(f"compile after repair: {sum(r['compiles'] for r in repaired)}/{len(repaired)}")
+        graded_rep = [r for r in repaired if r['faithful'] is not None]
+        if graded_rep:
+            print(f"strictly faithful after repair: {sum(is_strict(r) for r in graded_rep)}/{len(graded_rep)}")
 
     ungraded = [r for r in usable if r["faithful"] is None]
     if ungraded:

@@ -41,6 +41,13 @@ UNIVERSE_POLY_PROMPT = BASELINE_PROMPT.replace(_LAST_RULE, UNIVERSE_RULE + _LAST
 
 PROMPTS = {"baseline": BASELINE_PROMPT, "universe_poly": UNIVERSE_POLY_PROMPT}
 
+REPAIR_INSTRUCTIONS = (
+    "The Lean code you wrote did not compile. Here is the compiler output:\n\n{errors}\n\n"
+    "Fix the code. Keep the statement faithful to the original mathematical claim: change only "
+    "what is needed to make it compile, and do not weaken the statement to avoid the error. "
+    "Follow the same output rules as before: one theorem in a single ```lean block, named "
+    "`formalized`, with `:= by sorry` as the proof."
+)
 
 def extract_lean(reply_text):
     """Pull Lean code out of a reply, dropping any import lines."""
@@ -71,6 +78,26 @@ def formalize(client, model, statement, system_prompt, temperature=None, max_tok
     return text, reply.usage.input_tokens, reply.usage.output_tokens, reply.stop_reason
 
 
+
+
+def repair(client, model, statement, system_prompt, bad_code, errors,
+           temperature=None, max_tokens=1000):
+    """Ask the model to fix its own code, given Lean's errors. Returns (raw, tokens_in, tokens_out, stop_reason)."""
+    kwargs = {}
+    if temperature is not None:
+        kwargs["temperature"] = temperature
+    messages = [
+        {"role": "user", "content": f"Statement: {statement}"},
+        {"role": "assistant", "content": f"```lean\n{bad_code}```"},
+        {"role": "user", "content": REPAIR_INSTRUCTIONS.format(errors="\n".join(errors))},
+    ]
+    reply = client.messages.create(
+        model=model, max_tokens=max_tokens, system=system_prompt, messages=messages, **kwargs
+    )
+    text = "".join(block.text for block in reply.content if block.type == "text")
+    return text, reply.usage.input_tokens, reply.usage.output_tokens, reply.stop_reason
+
+
 def save_results(results, out_path):
     """Write all results so far to out_path without ever leaving a half-written file."""
     tmp_path = out_path.with_suffix(".tmp")
@@ -83,7 +110,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--limit", type=int, default=None, help="only run the first N statements")
+    parser.add_argument("--batch", type=int, default=None, help="only run statements from this batch (statements without a batch field are batch 1)")
     parser.add_argument("--samples", type=int, default=1, help="attempts per statement")
+    parser.add_argument("--repair-rounds", type=int, default=0,
+                        help="max rounds of compiler-feedback repair for non-compiling samples (0 = off)")
     parser.add_argument("--temperature", type=float, default=None,
                         help="sampling temperature; omit to use the API default")
     parser.add_argument("--max-tokens", type=int, default=1000,
@@ -98,6 +128,8 @@ def main():
 
     with open(BENCHMARK_PATH, encoding="utf-8") as f:
         statements = json.load(f)
+    if args.batch: 
+            statements = [e for e in statements if e.get("batch", 1) == args.batch]
     if args.limit:
         statements = statements[: args.limit]
 
@@ -106,7 +138,7 @@ def main():
     out_path = RESULTS_DIR / (
         f"{args.model}_{args.prompt}{cap_tag}_n{args.samples}_{datetime.now():%Y%m%d_%H%M%S}.json"
     )
-    
+
     print(f"prompt variant: {args.prompt}")
     print(f"saving results to {out_path}\n")
 
@@ -119,6 +151,7 @@ def main():
             record = {
                 "id": entry["id"],
                 "tier": entry["tier"],
+                "batch": entry.get("batch",1),
                 "natural_language": entry["natural_language"],
                 "reference_lean": entry["reference_lean"],
                 "model": args.model,
@@ -160,6 +193,23 @@ def main():
                 success, errors = check(PREAMBLE + lean_code, allow_sorry=True)
                 check_cache[key] = (success, errors)
 
+            repair_history = []
+            rounds = 0
+            while not success and rounds < args.repair_rounds:
+                rounds += 1
+                repair_history.append({"code": lean_code, "errors": errors})
+                raw_r, tin, tout, stop_r = repair(
+                    client, args.model, entry["natural_language"], system_prompt,
+                    lean_code, errors, args.temperature, args.max_tokens)
+                tokens_in += tin
+                tokens_out += tout
+                if not raw_r.strip():
+                    break  # an empty repair reply ends the loop; the sample stays failed
+                lean_code = extract_lean(raw_r)
+                success, errors = check(PREAMBLE + lean_code, allow_sorry=True)
+                
+            key = normalize_code(lean_code)  # lean_code may have changed during repair
+            check_cache[key] = (success, errors)  # cache the final code's result
             first = first_seen.setdefault((entry["id"], key), sample_index)
             duplicate_of = None if first == sample_index else first
 
@@ -168,6 +218,8 @@ def main():
                 lean_code=lean_code,
                 compiles=success,
                 errors=errors,
+                repair_rounds=rounds,            # 0 means it compiled on the first try
+                repair_history=repair_history,   # the failed attempts and their errors
                 input_tokens=tokens_in,
                 output_tokens=tokens_out,
                 stop_reason=stop_reason,
