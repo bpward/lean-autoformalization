@@ -1,0 +1,37 @@
+file: reports/haiku_batch3_universe_poly_repair_mt6000_n5_graded.json
+model(s): claude-haiku-5-5 | temperature: None (None = API default)
+prompt variant(s): universe_poly
+statements: 8 | samples recorded: 40 | API errors: 0
+compile rate: 100.0%
+repaired samples: 12 (rounds: {1: 10, 2: 2})
+compile after repair: 12/12
+strictly faithful after repair: 12/12
+
+strict faithful rate:  100.0%
+lenient faithful rate: 100.0% (counts harmless specializations)
+
+by tier (strict):
+  tier 3: 100.0% of 5 samples
+  tier 4: 100.0% of 35 samples
+
+by relation:
+  equivalent: 40
+
+per statement (strict / lenient):
+  diamond_omega1                      tier 4  5/5  5/5
+  square_omega1                       tier 4  5/5  5/5
+  konig                               tier 3  5/5  5/5
+  closure_club                        tier 4  5/5  5/5
+  diag_club                           tier 4  5/5  5/5
+  disjoint_stationary                 tier 4  5/5  5/5
+  solovay                             tier 4  5/5  5/5
+  mostowski                           tier 4  5/5  5/5
+
+pass@k (mean over statements):
+  k=1: strict 100.0% | lenient 100.0%
+  k=2: strict 100.0% | lenient 100.0%
+  k=3: strict 100.0% | lenient 100.0%
+  k=4: strict 100.0% | lenient 100.0%
+  k=5: strict 100.0% | lenient 100.0%
+
+tokens: 27511 in, 104336 out

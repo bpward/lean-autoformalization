@@ -249,7 +249,7 @@
     "notes": "The regularity and uncountability of κ are crucial. Traps: disjointness dropped, index set too small, contained in S. Dropping the union condition but keeping P i ⊆ S is equivalent."
   },
   {
-    "id": "mostowki",
+    "id": "mostowski",
     "tier": 4,
     "batch": 3,
     "kind": "from_scratch",
