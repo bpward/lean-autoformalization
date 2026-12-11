@@ -32,6 +32,7 @@ KS = (1, 5, 10, 50, 100)
 
 
 def load_model(path, tok, device):
+    """Rebuild the encoder from a checkpoint's saved settings and load its weights (eval mode, on the device)."""
     ckpt = torch.load(path, map_location="cpu", weights_only=True)
     a = ckpt["args"]
     model = TextEncoder(
@@ -58,6 +59,7 @@ def corpus_embeddings(model, tok, corpus, device, cache_path):
 
 
 def line(name, ranks):
+    """Print one table row: recall@k for each k, and MRR, from a list of gold ranks."""
     ranks = np.asarray(ranks, dtype=np.float64)
     parts = "  ".join(f"R@{k}={100 * (ranks <= k).mean():5.1f}%" for k in KS)
     print(f"  {name:28s} {parts}  MRR={(1.0 / ranks).mean():.3f}")
@@ -81,10 +83,12 @@ def pool_comparison(corpus, pairs, doc_emb, q_emb):
 
 
 def z(s):
+    """Standardize a score vector (mean 0, standard deviation 1) so BM25 and neural scores can be mixed."""
     return (s - s.mean()) / (s.std() + 1e-9)
 
 
 def main():
+    """Embed the corpus, compare neural and BM25 on the val pool, then on the full corpus with hybrid weights; print the breakdown for the best weight."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="base64")
     ap.add_argument("--ckpt", default="best", choices=["best", "last"])
@@ -134,6 +138,7 @@ def main():
     index = {p["query"]: qi for qi, p in enumerate(pairs)}
 
     def hybrid(query):
+        """Score function for the chosen hybrid: best * z(neural) + (1 - best) * z(BM25)."""
         zn = z(doc_np @ q_emb[index[query]].numpy())
         return best * zn + (1 - best) * z(bm25.scores(query))
 

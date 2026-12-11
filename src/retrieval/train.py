@@ -36,6 +36,7 @@ CHECKPOINT_DIR = DATA_DIR / "checkpoints"
 
 
 def pick_device():
+    """The best available device: Apple GPU (mps), then NVIDIA (cuda), then CPU."""
     if torch.backends.mps.is_available():
         return torch.device("mps")
     if torch.cuda.is_available():
@@ -81,6 +82,7 @@ def build_validation(tok):
 
 @torch.no_grad()
 def validate(model, tok, device, val):
+    """Recall@1/10/100 and MRR of the val queries against the val declaration pool (a proxy, not the full corpus)."""
     q = encode_texts(model, tok, val["queries"], MAX_QUERY_LEN, device)
     d = encode_texts(model, tok, val["pool_texts"], MAX_DOC_LEN, device)
     ranks = []
@@ -101,12 +103,14 @@ def validate(model, tok, device, val):
 
 
 def save_checkpoint(path, model, loss_fn, args, epoch, metrics):
+    """Save the model, the loss (temperature), the settings, the epoch and its metrics to one file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"model": model.state_dict(), "loss": loss_fn.state_dict(),
                 "args": vars(args), "epoch": epoch, "metrics": metrics}, path)
 
 
 def parse_args():
+    """Command-line settings; the defaults are those of the real run."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-name", default=datetime.now().strftime("run_%Y%m%d_%H%M%S"))
     ap.add_argument("--epochs", type=int, default=10)
@@ -125,10 +129,17 @@ def parse_args():
     ap.add_argument("--val-every", type=int, default=1,
                     help="validate every N epochs (0 = never)")
     ap.add_argument("--log-every", type=int, default=50)
+    ap.add_argument("--hard-negs", action="store_true",
+                    help="add one mined hard negative per query (see mine_negatives.py)")
+    ap.add_argument("--neg-file", default=str(DATA_DIR / "hard_negatives_train.jsonl"))
+    ap.add_argument("--init", default=None,
+                    help="start from this checkpoint (model and temperature) "
+                         "instead of random weights")
     return ap.parse_args()
 
 
 def main():
+    """Train: build data, model, optimizer; loop over epochs with validation; save last.pt, best.pt (by val MRR) and history.json."""
     args = parse_args()
     random.seed(args.seed)
     np.random.seed(args.seed)
@@ -138,7 +149,7 @@ def main():
     tok = load_tokenizer()
     print(f"device: {device}")
 
-    ds = PairDataset("train", tok)
+    ds = PairDataset("train", tok, negatives=args.neg_file if args.hard_negs else None)
     if args.subset:
         ds = Subset(ds, list(range(args.subset)))
     gen = torch.Generator()
@@ -154,6 +165,11 @@ def main():
         ff_dim=args.ff_dim, out_dim=args.dim, dropout=args.dropout,
     ).to(device)
     loss_fn = ContrastiveLoss().to(device)
+    if args.init:
+        ckpt = torch.load(args.init, map_location="cpu", weights_only=True)
+        model.load_state_dict(ckpt["model"])
+        loss_fn.load_state_dict(ckpt["loss"])
+        print(f"initialized from {args.init} (its epoch {ckpt['epoch']})")
     print(f"model parameters: {count_parameters(model):,}")
 
     optimizer = make_optimizer(model, loss_fn, args.lr, args.weight_decay)
@@ -173,7 +189,12 @@ def main():
             batch = {k: v.to(device) for k, v in batch.items()}
             q = model(batch["q_ids"], batch["q_mask"])
             d = model(batch["d_ids"], batch["d_mask"])
-            loss, acc = loss_fn(q, d, batch["group"])
+            if args.hard_negs:
+                n = model(batch["n_ids"], batch["n_mask"])
+                loss, acc = loss_fn(q, d, batch["group"], n,
+                                    batch["gold_id"], batch["neg_id"])
+            else:
+                loss, acc = loss_fn(q, d, batch["group"])
             if not torch.isfinite(loss):
                 raise RuntimeError(f"loss is {loss.item()} at step {step}")
 

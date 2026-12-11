@@ -1,0 +1,48 @@
+loaded data/retrieval/checkpoints/negs/best.pt (epoch 3)
+embedding 283036 declarations (this takes a while)...
+  done in 156s
+
+Same-pool comparison (20551 declarations, 4267 queries)
+  neural                       R@1= 17.0%  R@5= 36.8%  R@10= 45.4%  R@50= 64.2%  R@100= 72.4%  MRR=0.266
+  BM25 (stem)                  R@1= 15.7%  R@5= 35.3%  R@10= 45.0%  R@50= 65.2%  R@100= 72.6%  MRR=0.254
+
+Building BM25 index over the full corpus...
+Scoring 4267 queries on the full corpus (283036 declarations)...
+
+Full corpus, val split (alpha = weight on neural)
+  alpha=0.00  (BM25 only)      R@1= 12.7%  R@5= 28.0%  R@10= 36.1%  R@50= 54.1%  R@100= 60.8%  MRR=0.205
+  alpha=0.60                   R@1= 17.5%  R@5= 37.5%  R@10= 46.4%  R@50= 63.3%  R@100= 69.7%  MRR=0.270
+  alpha=0.70                   R@1= 19.6%  R@5= 40.6%  R@10= 49.6%  R@50= 66.2%  R@100= 73.2%  MRR=0.296
+  alpha=0.75                   R@1= 21.1%  R@5= 42.6%  R@10= 51.4%  R@50= 68.0%  R@100= 74.6%  MRR=0.312
+  alpha=0.80                   R@1= 22.4%  R@5= 44.5%  R@10= 53.8%  R@50= 69.6%  R@100= 75.7%  MRR=0.328
+  alpha=0.85                   R@1= 24.0%  R@5= 46.3%  R@10= 55.1%  R@50= 71.4%  R@100= 76.4%  MRR=0.347
+  alpha=0.90                   R@1= 25.3%  R@5= 47.9%  R@10= 55.8%  R@50= 71.4%  R@100= 76.7%  MRR=0.359
+  alpha=0.95                   R@1= 23.9%  R@5= 44.8%  R@10= 52.3%  R@50= 67.5%  R@100= 72.8%  MRR=0.337
+  alpha=1.00  (neural only)    R@1= 11.0%  R@5= 23.9%  R@10= 30.2%  R@50= 45.9%  R@100= 53.5%  MRR=0.175
+
+Best alpha by MRR: 0.9
+
+all (4267 queries)
+  exact                          @1= 25.3%  @5= 47.9%  @10= 55.8%  @50= 71.4%  @100= 76.7%  MRR=0.359
+  gold or inside its namespace   @1= 27.5%  @5= 50.5%  @10= 58.3%  @50= 72.8%  @100= 77.8%
+  same module as gold            @1= 53.9%  @5= 68.8%  @10= 75.2%  @50= 85.3%  @100= 89.0%
+def (2288 queries)
+  exact                          @1= 23.5%  @5= 44.1%  @10= 51.8%  @50= 68.2%  @100= 73.2%  MRR=0.333
+  gold or inside its namespace   @1= 25.1%  @5= 46.1%  @10= 53.7%  @50= 69.4%  @100= 74.2%
+  same module as gold            @1= 50.7%  @5= 66.6%  @10= 73.1%  @50= 83.7%  @100= 88.2%
+theorem (1779 queries)
+  exact                          @1= 29.2%  @5= 54.6%  @10= 62.6%  @50= 75.9%  @100= 81.3%  MRR=0.409
+  gold or inside its namespace   @1= 29.2%  @5= 54.6%  @10= 62.6%  @50= 75.9%  @100= 81.3%
+  same module as gold            @1= 57.4%  @5= 70.8%  @10= 77.0%  @50= 86.9%  @100= 90.0%
+structure (113 queries)
+  exact                          @1= 12.4%  @5= 28.3%  @10= 35.4%  @50= 64.6%  @100= 70.8%  MRR=0.211
+  gold or inside its namespace   @1= 44.2%  @5= 64.6%  @10= 75.2%  @50= 85.8%  @100= 88.5%
+  same module as gold            @1= 57.5%  @5= 73.5%  @10= 82.3%  @50= 90.3%  @100= 92.0%
+class (76 queries)
+  exact                          @1=  9.2%  @5= 42.1%  @10= 55.3%  @50= 75.0%  @100= 85.5%  MRR=0.230
+  gold or inside its namespace   @1= 40.8%  @5= 69.7%  @10= 77.6%  @50= 85.5%  @100= 86.8%
+  same module as gold            @1= 61.8%  @5= 81.6%  @10= 82.9%  @50= 86.8%  @100= 88.2%
+inductive (11 queries)
+  exact                          @1=  0.0%  @5=  0.0%  @10=  9.1%  @50= 63.6%  @100= 63.6%  MRR=0.026
+  gold or inside its namespace   @1=  0.0%  @5=  0.0%  @10=  9.1%  @50= 63.6%  @100= 72.7%
+  same module as gold            @1= 45.5%  @5= 63.6%  @10= 81.8%  @50= 90.9%  @100= 90.9%
