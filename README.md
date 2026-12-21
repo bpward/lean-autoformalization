@@ -71,6 +71,8 @@ python3 -m src.summarize results/<file>.json       # rates, pass@k, failures
 python3 -m src.compare <graded_a>.json <graded_b>.json
 ```
 
+Raw runs go to results/ (not tracked); curated, graded runs and their summaries are in reports/ (see reports/README.md).
+
 ---
 
 ## Task and benchmark
@@ -180,7 +182,7 @@ is.
 
 ---
 
-## Results
+## Results / Reports
 
 All runs use `claude-haiku-5-5` at the API's default temperature with 5
 samples per statement.
